@@ -1478,20 +1478,11 @@ public class AiragChatServiceImpl implements IAiragChatService {
             log.error(e.getMessage(), e);
             // for [QQYUN-9234] MCP服务连接关闭 - 异常时关闭MCP连接
             finalAiChatParams.closeMcpConnections();
-            // sse
-            SseEmitter emitter = AiragLocalCache.get(AiragConsts.CACHE_TYPE_SSE, requestId);
-            if (null == emitter) {
-                log.warn("[AI应用]接收LLM返回会话已关闭{}", requestId);
-                return;
-            }
             String errMsg = "调用大模型接口失败，详情请查看后台日志。";
             if(e instanceof JeecgBootException || e instanceof JeecgBootBizTipException){
                 errMsg = e.getMessage();
             }
-            EventData eventData = new EventData(requestId, null, EventData.EVENT_FLOW_ERROR, chatConversation.getId(), topicId);
-            eventData.setData(EventFlowData.builder().success(false).message(errMsg).build());
-            closeSSE(emitter, eventData);
-            throw new JeecgBootBizTipException("调用大模型接口失败:" + e.getMessage());
+            throw new JeecgBootBizTipException(errMsg, e);
         }
 
         // 发送消息给前端

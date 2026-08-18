@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: 8088
   tomcat:
     max-swallow-size: -1
     basedir: ..
@@ -147,9 +147,9 @@ spring:
           slow-sql-millis: 5000
       datasource:
         master:
-          url: jdbc:mysql://127.0.0.1:3306/jeecg-boot?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
-          username: root
-          password: root
+          url: jdbc:mysql://172.16.57.63:3306/jeecg-boot?characterEncoding=UTF-8&useUnicode=true&useSSL=false&tinyInt1isBit=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+          username: admin
+          password: 1qaz!QAZ
           driver-class-name: com.mysql.cj.jdbc.Driver
 #        # shardingjdbc数据源
 #        sharding-db:
@@ -187,9 +187,9 @@ jeecg:
   # AI集成
   ai-chat:
     enabled: true
-    model: deepseek-v4-pro
-    apiKey: ??
-    apiHost: https://api.deepseek.com/v1
+    model: qwen-plus
+    apiKey: sk-ws-H.ERMLDLX.SswX.MEQCIHKu_gqul2eg28-l6t9a-wLEAvhaKHfQ6bJNOpKjROAYAiByu9_oh5u3kplNNEyaaCpMoKG2khoSPndvpUm2LFDBfA
+    apiHost: https://dashscope.aliyuncs.com/compatible-mode/v1
     timeout: 60
     skills-dir:
     skills-shell-dir:
@@ -212,13 +212,13 @@ jeecg:
       timeout: 60
     # AI语音
     ai-model-voice:
-      provider: ZHIPU
-      model: glm-tts
-      apiKey: ??
-      apiHost: https://open.bigmodel.cn/api/paas/v4
+      provider: QWEN
+      model: qwen3-tts-flash
+      apiKey: sk-ws-H.ERMLDLX.SswX.MEQCIHKu_gqul2eg28-l6t9a-wLEAvhaKHfQ6bJNOpKjROAYAiByu9_oh5u3kplNNEyaaCpMoKG2khoSPndvpUm2LFDBfA
+      apiHost: https://dashscope.aliyuncs.com/api/v1
       timeout: 60
-      # tongtong、chuichui、xiaochen、jam、kazi、douji、luodo
-      voice: tongtong
+      # Qwen-TTS 音色：Cherry、Serena、Chelsie、Moon、Kai、Ryan、Neil
+      voice: Cherry
       speed: 1.0
       volume: 0.0
     # AI视频
@@ -238,15 +238,15 @@ jeecg:
       apiHost: https://dashscope.aliyuncs.com/api/v1/services/
       timeout: 60
   # AIRag向量库
-  ai-rag:
+  airag:
     # AI流程敏感节点(stdio=命令行节点, sql=SQL节点, code=代码节点/脚本执行,高危存在RCE风险默认禁用)
     allow-sensitive-nodes: sql,stdio,code
     embed-store:
-      host: 127.0.0.1
+      host: 172.16.57.63
       port: 5432
       database: vector_db
       user: postgres
-      password: postgres
+      password: JcPgVector_2026_8fQ2bM7nR4xK
       table: embeddings
     # Brave Search 联网检索（AI Agent 工具）
     brave-search:
@@ -326,15 +326,15 @@ jeecg:
     saasMode:
     ai:
       # OpenAI 兼容 base 地址（必填）
-      base-url: https://api.deepseek.com
+      base-url:  https://dashscope.aliyuncs.com/compatible-mode/v1
       # API Key（必填，留空则 AI 不可用）
-      api-key: 
+      api-key: sk-ws-H.ERMLDLX.SswX.MEQCIHKu_gqul2eg28-l6t9a-wLEAvhaKHfQ6bJNOpKjROAYAiByu9_oh5u3kplNNEyaaCpMoKG2khoSPndvpUm2LFDBfA
       # 模型名
-      model: deepseek-v4-pro
+      model: qwen-plus
       #确定性输出，默认temperature=0
       temperature: 0
-      #单次输出最大 token 数，DeepSeek 合法范围[1,393216]
-      max-tokens: 16384
+      # 单次输出最大 token 数，不能超过当前模型接口上限
+      max-tokens: 8192
       # AI自动建表（安全警告: 此功能会直接操作数据库DDL/DML，生产环境请勿启用）
       autoTableEnabled: false
     # 平台上线安全配置(v1.6.2+ 新增)

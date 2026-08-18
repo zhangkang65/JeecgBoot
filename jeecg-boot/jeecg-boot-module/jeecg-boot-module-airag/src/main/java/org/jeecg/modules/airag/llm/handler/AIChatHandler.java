@@ -419,13 +419,27 @@ public class AIChatHandler implements IAIChatHandler {
                 if ("mcp".equalsIgnoreCase(category)) {
                     // MCP类型：构建McpToolProviderWrapper（包含连接引用用于后续关闭）
                     // for [QQYUN-9234] MCP服务连接关闭
-                    McpToolProviderWrapper wrapper = buildMcpToolProviderWrapper(
-                            airagMcp.getName(),
-                            airagMcp.getType(),
-                            airagMcp.getEndpoint(),
-                            airagMcp.getHeaders(),
-                            aiRagConfigBean.getAllowSensitiveNodes()
-                    );
+                    McpToolProviderWrapper wrapper;
+                    try {
+                        wrapper = buildMcpToolProviderWrapper(
+                                airagMcp.getName(),
+                                airagMcp.getType(),
+                                airagMcp.getEndpoint(),
+                                airagMcp.getHeaders(),
+                                aiRagConfigBean.getAllowSensitiveNodes()
+                        );
+                    } catch (Exception e) {
+                        for (McpToolProviderWrapper connectedWrapper : mcpToolProviderWrappers) {
+                            try {
+                                connectedWrapper.close();
+                            } catch (Exception closeException) {
+                                log.warn("关闭MCP连接失败, name={}", connectedWrapper.getName(), closeException);
+                            }
+                        }
+                        String message = "MCP服务[" + airagMcp.getName() + "]连接失败，请检查服务端点、鉴权信息和协议类型。";
+                        log.error("{}, type={}", message, airagMcp.getType(), e);
+                        throw new JeecgBootBizTipException(message, e);
+                    }
                     if (wrapper != null) {
                         mcpToolProviders.add(wrapper.getMcpToolProvider());
                         mcpToolProviderWrappers.add(wrapper);
