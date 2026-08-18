@@ -93,6 +93,7 @@ export default async ({ command, mode }: ConfigEnv): Promise<UserConfig> => {
       // @ts-ignore
       https: false,
       port: VITE_PORT,
+      strictPort: true,
       proxy: createProxy(VITE_PROXY),
       ...serverOptions,
       // update-begin--author:liaozhiyang---date:20260306---for:【QQYUN-14801】启动时预构建部分入口页面，访问时更快
